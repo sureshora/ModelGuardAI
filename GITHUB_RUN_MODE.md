@@ -17,7 +17,7 @@ port private.
    - `lifecycle_report.json` — current run's evidence and source checks;
    - `lifecycle_report.csv` — current run's model evidence rows.
 
-The workflow also runs daily at **12:17 UTC** (7:17 AM EST / 8:17 AM EDT in
+The workflow runs once when its own workflow configuration is changed on the default branch, and daily at **12:17 UTC** (7:17 AM EST / 8:17 AM EDT in
 Boston), subject to GitHub scheduling delays and repository Actions settings.
 It uses a standard Ubuntu runner, with a 35-minute timeout and no provider keys.
 Only the default branch publishes artifacts. There are no automatic commits to

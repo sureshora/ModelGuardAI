@@ -1,6 +1,9 @@
 name: Public lifecycle monitor
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/lifecycle-monitor.yml"
   schedule:
     # Daily at 12:17 UTC; 7:17 AM EST / 8:17 AM EDT in Boston.
     - cron: '17 12 * * *'
