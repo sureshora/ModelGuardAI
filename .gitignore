@@ -7,3 +7,6 @@ model_registry.json
 model_report.json
 report.json
 monitor.log
+
+public_models.db
+public_report.json
