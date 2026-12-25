@@ -1,0 +1,9 @@
+{
+  "openai": [
+    "gpt-4o",
+    "gpt-4o-mini"
+  ],
+  "google": [
+    "gemini-2.0-flash"
+  ]
+}
