@@ -63,3 +63,8 @@ Do not commit real API keys or model registry files containing sensitive informa
 `python3 -m unittest discover -s tests -v`
 
 These mock catalogue data and do not call live providers.
+
+
+## Public-source lifecycle monitoring (v2.0)
+
+Run `py lifecycle.py --discover --validate-sources` on Windows, or `python3 lifecycle.py --discover --validate-sources` on Linux/macOS. No API keys are required. See [PUBLIC_MONITOR.md](PUBLIC_MONITOR.md) for provider IDs, registry format, SQLite, CSV, scheduling, and safe status interpretation. The original authenticated commands above remain supported.
