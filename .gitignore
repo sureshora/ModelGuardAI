@@ -10,3 +10,7 @@ monitor.log
 
 public_models.db
 public_report.json
+
+lifecycle_report.json
+lifecycle_report.csv
+public_models.db-*
