@@ -1,6 +1,21 @@
 # ModelGuardAI
 
-**AI Model Lifecycle Monitor — v2.0**
+## Web dashboard (new)
+
+Use the existing SQLite master with a Next.js web interface and FastAPI backend. No AI API keys required. Build and run from the repository root (Windows PowerShell):
+
+```powershell
+py -m pip install -r requirements-dashboard.txt
+cd frontend
+npm ci
+npm run build
+cd ..
+py -m uvicorn dashboard.server:app --host 127.0.0.1 --port 8080
+```
+
+Open **http://127.0.0.1:8080**. Run `py lifecycle.py --discover` first if you do not already have a database. See [DASHBOARD.md](DASHBOARD.md) for all features, test commands, safe scan opt-in, and Nginx deployment. The CLI remains unchanged.
+
+**AI Model Lifecycle Monitor — v2.2 (dashboard)**
 
 Copyright (c) 2026 AdmnWizard AI LLC. Licensed under MIT; see [LICENSE](LICENSE).
 
