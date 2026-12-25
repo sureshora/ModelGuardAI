@@ -1,4 +1,5 @@
 """Public documentation evidence monitor; no API keys required."""
+from contextlib import closing
 import argparse
 import hashlib
 import json
@@ -44,7 +45,7 @@ def fetch(url):
         raise ValueError("robots.txt disallows access")
     with urlopen(Request(url, headers={"User-Agent": AGENT}), timeout=20) as r:
         if urlsplit(r.geturl()).netloc != origin.netloc:
-            raise ValueError("Source redirected to another host; review source configuration")
+            raise ValueError("Source redirected to another host: " + r.geturl() + "; review source configuration")
         raw = r.read(4000001)
         if len(raw) > 4000000:
             raise ValueError("Source exceeds size limit")
@@ -59,7 +60,7 @@ def classify(model, page):
 def monitor(registry, database):
     now = datetime.now(timezone.utc).isoformat()
     results = []
-    with sqlite3.connect(database) as db:
+    with closing(sqlite3.connect(database)) as db, db:
         db.execute("CREATE TABLE IF NOT EXISTS observations (checked_at TEXT, provider TEXT, model TEXT, status TEXT, source TEXT, evidence TEXT, digest TEXT)")
         for provider, models in registry.items():
             source = SOURCES[provider]
@@ -85,8 +86,11 @@ def main():
     p.add_argument("--database", default="public_models.db")
     p.add_argument("--report", default="public_report.json")
     a = p.parse_args()
-    with open(a.registry, encoding="utf-8") as f:
-        registry = json.load(f)
+    try:
+        with open(a.registry, encoding="utf-8") as f:
+            registry = json.load(f)
+    except (OSError, ValueError) as exc:
+        p.error(f"Cannot read registry: {exc}. Copy model_registry.example.json to model_registry.json.")
     if not isinstance(registry, dict) or not registry or any(k not in SOURCES or not isinstance(v,list) or not v or any(not isinstance(m,str) or not m.strip() for m in v) for k,v in registry.items()):
         p.error("Expected supported provider names mapped to nonempty model ID arrays")
     rows = monitor(registry,a.database)
