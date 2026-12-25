@@ -7,19 +7,9 @@ import re
 import sqlite3
 from datetime import datetime, timezone
 from html.parser import HTMLParser
-from urllib.request import Request, urlopen
-from urllib.robotparser import RobotFileParser
-from urllib.parse import urlsplit
 
-SOURCES = {
-    "openai": "https://platform.openai.com/docs/models",
-    "google": "https://ai.google.dev/gemini-api/docs/models",
-    "anthropic": "https://docs.anthropic.com/en/docs/about-claude/models/overview",
-    "groq": "https://console.groq.com/docs/models",
-    "mistral": "https://docs.mistral.ai/",
-    "xai": "https://docs.x.ai/",
-    "openrouter": "https://openrouter.ai/models",
-}
+from lifecycle import PROVIDERS, PublicFetcher
+SOURCES = {provider: profile.catalog[0] for provider,profile in PROVIDERS.items()}
 AGENT = "ModelGuardAI"
 class PageText(HTMLParser):
     def __init__(self):
@@ -37,20 +27,14 @@ class PageText(HTMLParser):
             self.parts.append(data)
 
 def fetch(url):
-    origin = urlsplit(url)
-    robots = RobotFileParser(origin.scheme + "://" + origin.netloc + "/robots.txt")
-    with urlopen(Request(robots.url, headers={"User-Agent": AGENT}), timeout=15) as r:
-        robots.parse(r.read(1000000).decode("utf-8", errors="replace").splitlines())
-    if not robots.can_fetch(AGENT, url):
-        raise ValueError("robots.txt disallows access")
-    with urlopen(Request(url, headers={"User-Agent": AGENT}), timeout=20) as r:
-        if urlsplit(r.geturl()).netloc != origin.netloc:
-            raise ValueError("Source redirected to another host: " + r.geturl() + "; review source configuration")
-        raw = r.read(4000001)
-        if len(raw) > 4000000:
-            raise ValueError("Source exceeds size limit")
+    provider = next((p for p, source in SOURCES.items() if source == url), None)
+    if provider is None:
+        raise ValueError("Unknown public source")
+    source = PublicFetcher().fetch(provider, url)
+    if source.content_type != "text/html":
+        return " ".join(source.body.split())
     parser = PageText()
-    parser.feed(raw.decode("utf-8", errors="replace"))
+    parser.feed(source.body)
     return " ".join(" ".join(parser.parts).split())
 
 def classify(model, page):
@@ -81,7 +65,11 @@ def monitor(registry, database):
     return results
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    import sys
+    if any(flag in sys.argv[1:] for flag in ("--discover", "--providers", "--validate-sources", "--csv", "--lifecycle")):
+        from lifecycle import main as lifecycle_main
+        return lifecycle_main([arg for arg in sys.argv[1:] if arg != "--lifecycle"])
+    p = argparse.ArgumentParser(description=__doc__, epilog="Use --lifecycle or --discover for the 21-provider structured monitor.")
     p.add_argument("--registry", required=True)
     p.add_argument("--database", default="public_models.db")
     p.add_argument("--report", default="public_report.json")
