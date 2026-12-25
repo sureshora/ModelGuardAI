@@ -1,14 +1,24 @@
 # ModelGuardAI
 
-**AI Model Lifecycle Monitor — v1.0**
+**AI Model Lifecycle Monitor — v2.0**
 
 Copyright (c) 2026 AdmnWizard AI LLC. Licensed under MIT; see [LICENSE](LICENSE).
 
-Monitor model IDs used by your applications against seven providers' model catalogues. **LISTED** means the ID appears in the account-visible catalogue; **NOT_LISTED** is not proof of global model retirement; **UNKNOWN** means the check failed.
+Monitor model IDs using 21 public-source provider configurations without API keys, or use the original authenticated seven-provider catalogue CLI. **LISTED** means the ID appears in the account-visible catalogue; **NOT_LISTED** is not proof of global model retirement; **UNKNOWN** means the check failed.
 
-> This version does **not** perform inference tests, read official retirement calendars, send alerts, or change application code.
+> Public-source monitoring extracts documented lifecycle evidence and maintains a SQLite model master. It does **not** perform inference tests, send alerts, or change application code.
 
-## Quick installation
+## Public monitor — no API keys
+
+```powershell
+git clone https://github.com/sureshora/ModelGuardAI.git
+cd ModelGuardAI
+py lifecycle.py --discover --validate-sources
+```
+
+On Linux/macOS use `python3` instead of `py`. Use `--providers openai google` to select providers, or `--registry model_registry.json` to track your exact models. Output: `lifecycle_report.json`, SQLite `public_models.db`, and optional CSV. See [public monitoring manual](PUBLIC_MONITOR.md) and [live validation results](LIVE_VALIDATION.md).
+
+## Quick installation (authenticated legacy CLI)
 
 Requires **Python 3.9+**, internet access, and provider API keys. No third-party Python packages.
 
@@ -65,6 +75,6 @@ python3 modelguard.py --registry model_registry.json --report model_report.json
 
 See [USER_MANUAL.md](USER_MANUAL.md) for examples, how to schedule periodic checks, and interpretation guidance. See [ROADMAP.md](ROADMAP.md) for future features. Run `python3 -m unittest discover -s tests` for offline tests.
 
-## No-key public monitoring (preview)
+## Legacy no-key command
 
-See [Public monitoring guide](PUBLIC_MONITOR.md). Run `python public_monitor.py --registry model_registry.json`. Public mentions are evidence, not proof of operational availability or retirement.
+See [Public monitoring guide](PUBLIC_MONITOR.md). Run `python public_monitor.py --registry model_registry.json`. Public mentions are evidence, not proof of operational availability or retirement. For lifecycle extraction use `python lifecycle.py --discover`.
