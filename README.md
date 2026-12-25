@@ -64,3 +64,7 @@ python3 modelguard.py --registry model_registry.json --report model_report.json
 ## More information
 
 See [USER_MANUAL.md](USER_MANUAL.md) for examples, how to schedule periodic checks, and interpretation guidance. See [ROADMAP.md](ROADMAP.md) for future features. Run `python3 -m unittest discover -s tests` for offline tests.
+
+## No-key public monitoring (preview)
+
+See [Public monitoring guide](PUBLIC_MONITOR.md). Run `python public_monitor.py --registry model_registry.json`. Public mentions are evidence, not proof of operational availability or retirement.
