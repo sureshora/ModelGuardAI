@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.0 — local web dashboard
+
+- Next.js static production export, served by FastAPI alongside the read-only SQLite API.
+- Search/filter/paginate models, evidence/history, provider health, dates, replacements, browser-local watchlist, filtered CSV/JSON downloads.
+- Optional local single-worker scan, off by default; no AI keys.
+- Seven additional API tests; existing CLI, lifecycle parsers and MIT license unchanged.
+- Provider extractor limitations remain unchanged; no email alerts, automatic migration or built-in scheduling.
+
+
 ## 2.0.0 — public lifecycle monitoring
 
 - 21 public provider profiles, structured discovery, lifecycle evidence and SQLite model master.
