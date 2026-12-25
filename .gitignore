@@ -14,3 +14,8 @@ public_report.json
 lifecycle_report.json
 lifecycle_report.csv
 public_models.db-*
+
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env*
