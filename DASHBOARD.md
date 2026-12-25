@@ -2,6 +2,14 @@
 
 The web dashboard reads your existing `public_models.db`. It does not create fake model records or contact AI inference APIs. Its status counts represent **last documented master states**, not real-time account availability. Source errors and latest observation history are shown separately.
 
+## GitHub Codespaces and Actions
+
+See [GitHub run-mode guide](GITHUB_RUN_MODE.md) for the private forwarded
+dashboard and scheduled or manual public lifecycle monitoring. The Actions
+database is a downloadable artifact; the Codespaces dashboard reads its own
+local database. Restore the artifact or run the CLI before viewing live results.
+Forwarded dashboards deliberately cannot start scans from the browser.
+
 ## Windows installation
 
 Requires Python 3.10+ for the dashboard, Node.js 20.9+ and npm. The original Python CLI remains standard-library-only.
@@ -76,4 +84,4 @@ cd frontend
 npm run build
 ```
 
-The dashboard API tests require dashboard dependencies. Without these dependencies the dashboard module is skipped by the existing offline CLI test suite. Dashboard API tests use temporary synthetic SQLite data; no fixture is shipped as real model evidence. See the changelog and prior LIVE_VALIDATION.md for lifecycle source restrictions. Provider extraction, alerts delivery, automatic scheduling, code migration and authentication are future improvements.
+The dashboard API tests require dashboard dependencies. Without these dependencies the dashboard module is skipped by the existing offline CLI test suite. Dashboard API tests use temporary synthetic SQLite data; no fixture is shipped as real model evidence. See the changelog and prior LIVE_VALIDATION.md for lifecycle source restrictions. Daily GitHub Actions monitoring is available; email alert delivery, additional provider extraction improvements, code migration and application-level authentication remain future work.

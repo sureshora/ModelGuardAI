@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0 — GitHub run-mode integration
+
+- Codespaces dev container, dependency setup and private port 8080 preview.
+- Manual and daily GitHub Actions public lifecycle scans, with verified SQLite,
+  JSON and CSV artifacts and retained history restoration.
+- Explicit partial-evidence workflow summaries and safe failure handling.
+- Codespaces previews are read-only; dashboard Settings links to GitHub Actions.
+- Dashboard CI builds the production frontend and runs the same-origin smoke test.
+- New run-mode guide and offline verification tests.
+
 ## 2.2.0 — local web dashboard
 
 - Next.js static production export, served by FastAPI alongside the read-only SQLite API.

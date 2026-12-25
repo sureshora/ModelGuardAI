@@ -1,6 +1,16 @@
 # ModelGuardAI
 
-## Web dashboard (new)
+## Run on GitHub (no VPS required for testing)
+
+- **[GitHub Actions monitor](https://github.com/sureshora/ModelGuardAI/actions/workflows/lifecycle-monitor.yml):** manually run the public scanner, or let it run daily at 12:17 UTC. Download the SQLite master and JSON/CSV evidence from each completed run.
+- **[GitHub Codespaces](https://github.com/sureshora/ModelGuardAI):** open a 2-core codespace on main; setup installs Python/Node and builds the frontend. Run `bash scripts/restore-monitor.sh` (or run the CLI first), then `bash scripts/run-dashboard.sh`. Open private forwarded port 8080.
+
+See [GitHub run-mode guide](GITHUB_RUN_MODE.md) for exact steps, usage limits,
+data retention, and safety. The public monitor uses no inference API keys.
+Costs depend on your account allowance; keep the preview private and stop the
+codespace when finished.
+
+## Web dashboard
 
 Use the existing SQLite master with a Next.js web interface and FastAPI backend. No AI API keys required. Build and run from the repository root (Windows PowerShell):
 

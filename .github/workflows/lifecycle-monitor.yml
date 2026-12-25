@@ -1,0 +1,50 @@
+name: Public lifecycle monitor
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily at 12:17 UTC; 7:17 AM EST / 8:17 AM EDT in Boston.
+    - cron: '17 12 * * *'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: public-lifecycle-monitor
+  cancel-in-progress: false
+jobs:
+  monitor:
+    # Published artifacts and restored history come only from the default branch.
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore most recent retained database snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/restore-monitor.sh
+      - name: Scan 21 public provider profiles
+        id: scan
+        shell: bash
+        run: |
+          set +e
+          python lifecycle.py --discover --validate-sources --csv lifecycle_report.csv
+          rc=$?
+          set -e
+          # Exit 1 denotes lifecycle risks; 2 denotes incomplete evidence or
+          # a fatal CLI error. Validate the actual outputs to distinguish them.
+          python -m scripts.monitor_summary --scanner-exit "$rc"
+      - name: Upload database and reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: modelguard-lifecycle
+          path: |
+            public_models.db
+            lifecycle_report.json
+            lifecycle_report.csv
+          if-no-files-found: error
+          retention-days: 30

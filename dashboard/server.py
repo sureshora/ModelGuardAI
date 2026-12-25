@@ -29,6 +29,10 @@ class ScanInput(BaseModel):
 def create_app(database=None, *, enable_scan=None, static=True, scanner=None):
     database = Path(database or os.getenv("MODEL_GUARD_DATABASE", ROOT / "public_models.db")).resolve()
     enable_scan = (os.getenv("MODEL_GUARD_ENABLE_SCAN") == "1") if enable_scan is None else enable_scan
+    codespaces = os.getenv("CODESPACES") == "true"
+    # Keep forwarded previews read-only even if a previous local opt-in is set.
+    if codespaces:
+        enable_scan = False
     scanner = scanner or lifecycle.run
     app = FastAPI(title="ModelGuardAI Dashboard", version="2.2.0")
     lock = Lock()
@@ -91,7 +95,7 @@ def create_app(database=None, *, enable_scan=None, static=True, scanner=None):
         db = read_db()
         if db is not None:
             db.close()
-        return {"ready": db is not None, "version": app.version, "scan_enabled": enable_scan, "database": database.name}
+        return {"ready": db is not None, "version": app.version, "scan_enabled": enable_scan, "database": database.name, "runtime": "codespaces" if codespaces else "local"}
 
     @app.get("/api/summary")
     def summary():

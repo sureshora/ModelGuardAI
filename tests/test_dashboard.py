@@ -4,6 +4,7 @@ import time
 import unittest
 from pathlib import Path
 import sqlite3
+from unittest.mock import patch
 try:
     from fastapi.testclient import TestClient
     from dashboard.server import create_app
@@ -66,6 +67,16 @@ class DashboardTests(unittest.TestCase):
             self.assertFalse(client.get("/api/health").json()["ready"])
             self.assertEqual(client.get("/api/summary").json()["models"],0)
         self.assertFalse(path.exists())
+    def test_codespaces_preview_read_only(self):
+        with patch.dict("os.environ", {"CODESPACES": "true"}):
+            app = create_app(self.path, static=False, enable_scan=True)
+        with TestClient(app, base_url="http://localhost") as client:
+            health = client.get("/api/health").json()
+            self.assertEqual(health["runtime"], "codespaces")
+            self.assertFalse(health["scan_enabled"])
+            response = client.post("/api/scan", json={"providers":["openai"]},
+                                   headers={"X-ModelGuard-Action":"scan"})
+            self.assertEqual(response.status_code, 403)
     def test_scan_disabled(self):
         r=self.client.post("/api/scan",json={"providers":["openai"]},headers={"X-ModelGuard-Action":"scan"})
         self.assertEqual(r.status_code,403)
