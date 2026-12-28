@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Explicitly close temporary SQLite test database connections for Windows compatibility while preserving transaction commits.
+- Refresh the roadmap to distinguish v2.2 features from proposed enhancements.
+
 ## 2.2.0 — GitHub run-mode integration
 
 - Codespaces dev container, dependency setup and private port 8080 preview.

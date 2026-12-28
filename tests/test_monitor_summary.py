@@ -1,3 +1,4 @@
+from contextlib import closing
 import json
 from pathlib import Path
 import sqlite3
@@ -14,7 +15,7 @@ class MonitorSummaryTests(unittest.TestCase):
         root = Path(self.temp.name)
         self.db, self.report, self.csv = root / "public_models.db", root / "report.json", root / "report.csv"
         self.stamp = "2026-12-25T12:00:00+00:00"
-        with sqlite3.connect(self.db) as con:
+        with closing(sqlite3.connect(self.db)) as con, con:
             lifecycle.schema(con)
             con.execute("INSERT INTO source_checks VALUES (?,?,?,?,?,?,?,?,?)",
                         (self.stamp, "openai", "https://developers.openai.com/api/docs/models/all",
@@ -44,7 +45,7 @@ class MonitorSummaryTests(unittest.TestCase):
         with self.assertRaises(OSError):
             validate_database(self.db.with_name("absent.db"))
         invalid = self.db.with_name("invalid.db")
-        with sqlite3.connect(invalid):
+        with closing(sqlite3.connect(invalid)):
             pass
         with self.assertRaises(ValueError):
             validate_database(invalid)
