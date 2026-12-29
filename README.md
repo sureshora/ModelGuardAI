@@ -1,5 +1,13 @@
 # ModelGuardAI
 
+**Open-source AI model lifecycle monitoring and governance — v2.2**
+
+Developed by AdmnWizard AI LLC. ModelGuardAI monitors documented model lifecycle evidence across 21 public provider configurations without requiring AI API keys. It combines a Python CLI, SQLite model master, FastAPI backend, Next.js dashboard and scheduled GitHub Actions monitoring.
+
+The project was designed to help developers identify documented model deprecations and replacements before changing application configurations. Public documentation evidence is not an inference availability test. Authenticated catalogue checks are optional; inference probes, outbound notifications, automatic fallback switching and migration pull requests are proposed future enhancements.
+
+**Start here:** [User manual](USER_MANUAL.md) · [Public monitoring](PUBLIC_MONITOR.md) · [Dashboard](DASHBOARD.md) · [GitHub run mode](GITHUB_RUN_MODE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 ## Run on GitHub (no VPS required for testing)
 
 - **[GitHub Actions monitor](https://github.com/sureshora/ModelGuardAI/actions/workflows/lifecycle-monitor.yml):** manually run the public scanner, or let it run daily at 12:17 UTC. Download the SQLite master and JSON/CSV evidence from each completed run.

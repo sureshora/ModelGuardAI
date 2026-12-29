@@ -1,4 +1,5 @@
 """Offline API contract, evidence integrity and scan safety tests."""
+from contextlib import closing
 import tempfile
 import time
 import unittest
@@ -13,7 +14,7 @@ except ImportError as exc:
 import lifecycle
 
 def seed(path):
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         lifecycle.schema(db)
         db.executemany("INSERT INTO model_master VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",[
             ("openai","gpt-fixture","2026-12-25","2026-12-25","2026-12-25","DEPRECATED","https://developers.openai.com/api/docs/deprecations","Fixture evidence","2027-01-01","gpt-next","Synthetic test only","abc"),

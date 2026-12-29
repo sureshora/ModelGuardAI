@@ -1,70 +1,121 @@
-# ModelGuardAI User Manual
+# ModelGuardAI user manual — v2.2
 
-## Purpose
-Version 1.0 checks account-visible AI model catalogues. It cannot determine independently whether a model is officially deprecated or retired. It does not execute model inference, send alerts, or rewrite code.
+Developed by AdmnWizard AI LLC. Licensed under [MIT](LICENSE).
 
-## Requirements
-- Python 3.9 or newer; no additional pip packages
-- Internet connectivity
-- Provider API key(s) with permission to list models
-- Git, if cloning the repository
+ModelGuardAI helps developers discover public model information and review documented lifecycle risks. It can run without AI API keys, and an optional legacy CLI checks account-visible provider catalogues. Neither mode runs inference. Email notifications, automatic fallback switching and migration pull requests are planned, not currently implemented.
 
-## Windows installation
-1. Open PowerShell.
-2. Run `git clone https://github.com/sureshora/ModelGuardAI.git`.
-3. Run `cd ModelGuardAI`.
-4. Verify Python: `py --version`.
-5. Set your API key for the session: `$env:OPENAI_API_KEY="YOUR_API_KEY"`.
-6. Run `py modelguard.py --provider openai --list`.
-7. Check a particular model: `py modelguard.py --provider openai --model gpt-4o`.
+## Choose a run mode
 
-## AlmaLinux installation
-1. Install Git and Python 3.9+ using your distribution packages.
-2. Clone: `git clone https://github.com/sureshora/ModelGuardAI.git`.
-3. Enter folder: `cd ModelGuardAI`.
-4. Set key: `export OPENAI_API_KEY='YOUR_API_KEY'`.
-5. Check: `python3 modelguard.py --provider openai --model gpt-4o`.
+| Mode | Requirements | AI API keys |
+| --- | --- | --- |
+| Public monitoring CLI | Python 3.9+, network access | No |
+| Authenticated catalogue CLI | Python 3.9+, network access, catalogue permissions | Yes |
+| Web dashboard | Python 3.10+, Node.js 20.9+, npm, database | No |
+| GitHub Actions | GitHub, Actions enabled | No |
+| GitHub Codespaces | GitHub, Codespaces allowance | No |
 
-## Central master registry
-Copy `model_registry.example.json` to `model_registry.json`, modify the list of model IDs to match your deployments, then run:
+For GitHub-hosted monitoring and previews, see [GITHUB_RUN_MODE.md](GITHUB_RUN_MODE.md). Usage and costs depend on the account's allowance.
+
+## 1. Install and run public monitoring
+
+Windows PowerShell:
+
+```powershell
+git clone https://github.com/sureshora/ModelGuardAI.git
+cd ModelGuardAI
+py --version
+py lifecycle.py --discover --validate-sources --csv lifecycle_report.csv
+```
+
+Linux/macOS: use `python3` instead of `py`. This creates or updates `public_models.db` and writes `lifecycle_report.json` and the requested CSV. See [PUBLIC_MONITOR.md](PUBLIC_MONITOR.md) for all 21 configured provider IDs, coverage limitations, commands and source validation.
+
+Examples:
+
+```powershell
+py lifecycle.py --providers openai google --discover
+Copy-Item model_registry.example.json model_registry.json
+py lifecycle.py --registry model_registry.json --csv my_models.csv
+py lifecycle.py --help
+```
+
+Edit the private registry before running it. The JSON object maps provider IDs to arrays of exact model identifiers; use only those actually configured in your own projects. Do not commit confidential registries.
+
+## 2. Interpret the data
+
+The SQLite master stores the last documented state, source checks and lifecycle observations. JSON/CSV reports represent the latest command's scan results.
+
+| Status | Interpretation |
+| --- | --- |
+| DISCOVERED or MENTIONED | Model appears in a public source; inference is not verified. |
+| ACTIVE or LEGACY | Provider explicitly describes the model accordingly. |
+| SCHEDULED or DEPRECATED | Documented retirement/removal announcement or deprecation; review the evidence. |
+| RETIRED | Explicit retirement/shutdown evidence for the particular model or version. |
+| REDIRECTED | Provider documents redirection to another model. |
+| CONFLICT or UNVERIFIED | Conflicting or insufficient evidence; do not infer retirement. |
+
+Public CLI exit codes: 0 = no reported lifecycle risk or incomplete evidence; 1 = lifecycle warning; 2 = incomplete evidence, conflict, source or fatal error. Inspect reports and source errors. A green GitHub Actions run indicates verified outputs, not availability of all models.
+
+## 3. Run the dashboard
+
+From the repository root in Windows PowerShell:
+
+```powershell
+py -m pip install -r requirements-dashboard.txt
+cd frontend
+npm ci
+npm run build
+cd ..
+py -m uvicorn dashboard.server:app --host 127.0.0.1 --port 8080
+```
+
+Open http://127.0.0.1:8080. Run a public scan first if the database is absent; refresh after the scan completes. Dashboard features include model search, evidence, retirement calendar, replacement suggestions, provider/source health, historical batches, browser-local watchlist and CSV/JSON downloads. The dated Alerts view is a risk review, not a notification service.
+
+Linux/macOS: use a Python virtual environment and `python` in place of `py`. See [DASHBOARD.md](DASHBOARD.md) for optional local scanning, Nginx deployment, and testing. Keep scans disabled on public servers.
+
+## 4. Run on GitHub
+
+Open [Public lifecycle monitor](https://github.com/sureshora/ModelGuardAI/actions/workflows/lifecycle-monitor.yml), select Run workflow on main, inspect the completed Summary, and download the modelguard-lifecycle artifact containing the SQLite master and JSON/CSV reports.
+
+The workflow is scheduled daily at 12:17 UTC, subject to GitHub scheduling and settings. Retention is configured for 30 days; retain backups for longer history.
+
+For a private Codespaces dashboard, select Code > Codespaces and create a codespace on main. After setup:
 
 ```bash
-python3 modelguard.py --registry model_registry.json --report model_report.json
+bash scripts/restore-monitor.sh
+bash scripts/run-dashboard.sh
 ```
 
-The registry's keys are provider CLI names. The report contains a UTC check timestamp and results.
+Open private forwarded port 8080. If no snapshot is available, use `.venv/bin/python lifecycle.py --discover --validate-sources --csv lifecycle_report.csv` first. Actions and Codespaces have separate database copies. The restore script does not overwrite an existing database. Stop the Codespace when finished. See [GITHUB_RUN_MODE.md](GITHUB_RUN_MODE.md).
 
-## Commands
-- `--provider openai`: choose a provider
-- `--list`: print the models returned by a provider
-- `--model MODEL_ID`: check an ID; repeat to check several
-- `--registry FILE`: check JSON registry entries
-- `--report FILE`: save a JSON report
-- `--help`: available options
+## 5. Optional authenticated catalogue checks
 
-## Interpreting status
-- `LISTED`: returned in the model listing; no guarantee your inference request will work.
-- `NOT_LISTED`: ID absent from the listing. Possible causes include retirement, renamed ID or account restrictions.
-- `UNKNOWN`: the API check failed (invalid credentials, network issue, permissions, endpoint changes, etc.).
+Set an environment variable in your own session, using a real credential securely:
 
-## Scheduling checks
-Example Linux cron schedule, once every six hours (edit absolute paths and configure credentials securely in the scheduled environment):
-
-```cron
-0 */6 * * * /usr/bin/python3 /opt/ModelGuardAI/modelguard.py --registry /opt/ModelGuardAI/model_registry.json --report /opt/ModelGuardAI/model_report.json >> /opt/ModelGuardAI/monitor.log 2>&1
+```powershell
+$env:OPENAI_API_KEY="YOUR_API_KEY"
+py modelguard.py --provider openai --list
+py modelguard.py --provider openai --model gpt-4o --report report.json
+py modelguard.py --registry model_registry.json --report model_report.json
 ```
 
-Ensure `/usr/bin/python3` is Python 3.9+ and directory is writable. The report is overwritten on each run. Automatic notifications and retirement date checks are planned, not shipped.
+The example model ID is illustrative, not a claim of current availability. Supported authenticated providers and environment variables are documented in [README.md](README.md).
 
-## Security
-Do not commit real API keys or model registry files containing sensitive information. Prefer a secret manager in production. Rotate keys if exposed. Avoid publishing error responses containing credentials.
+LISTED means present in the account-visible catalogue. NOT_LISTED does not establish retirement. UNKNOWN means the check failed. Authenticated exit codes: 0 = successful without missing IDs, 1 = at least one missing ID, 2 = check or report failure.
 
-## Tests
-`python3 -m unittest discover -s tests -v`
+## 6. Scheduling, troubleshooting and security
 
-These mock catalogue data and do not call live providers.
+- For local scheduling use Windows Task Scheduler or a Linux cron/systemd timer, with an absolute repository working directory and one database writer at a time.
+- If a public source fails, inspect Source Validation and the JSON evidence; do not bypass robots restrictions.
+- If port 8080 is busy, choose another local port. If the frontend is missing, rerun the production build.
+- Back up the SQLite database before replacing it; stop concurrent writers.
+- Do not commit credentials, private registries or reports containing sensitive information. Keep forwarded dashboards private. Read [SECURITY.md](SECURITY.md).
 
+## 7. Verification and contribution
 
-## Public-source lifecycle monitoring (v2.0)
+```bash
+python -m unittest discover -s tests -v
+```
 
-Run `py lifecycle.py --discover --validate-sources` on Windows, or `python3 lifecycle.py --discover --validate-sources` on Linux/macOS. No API keys are required. See [PUBLIC_MONITOR.md](PUBLIC_MONITOR.md) for provider IDs, registry format, SQLite, CSV, scheduling, and safe status interpretation. The original authenticated commands above remain supported.
+Dashboard tests require dashboard dependencies. Offline tests use synthetic evidence; they do not verify live inference. See [CONTRIBUTING.md](CONTRIBUTING.md) for full validation commands. Review the current [GitHub Actions status](https://github.com/sureshora/ModelGuardAI/actions) before release.
+
+For improvements or questions, open an issue or pull request with non-sensitive reproduction steps. Refer to [SECURITY.md](SECURITY.md) for private vulnerability reporting.
